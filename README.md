@@ -30,6 +30,12 @@ open-source/
 
 Commit the root configuration and the ignore rule. Register each child in `workspace.yml` and keep its checkout outside the root index. The registry records repository names, checkout paths, remotes, and trunk branches. Each child is an independent Git repository with its own history and remote.
 
+## Workspace temporary files
+
+Place workspace-owned temporary files under the root `.tmp/` directory and commit a root-anchored `/.tmp/` rule in the workspace's `.gitignore`. Use subdirectories such as `.tmp/state/` for local state and `.tmp/reports/` for generated reports. Preserve state needed to recover interrupted operations when cleaning up disposable files.
+
+Keep component-owned files in their respective checkouts. Preserve paths required by tools and scratch directories intentionally allocated outside the workspace.
+
 ## Repository ownership
 
 - Use the root `README.md` to explain the workspace's purpose and help contributors find repositories, setup instructions, and shared documentation. Put system-wide topology, cross-repository decisions, integration procedures, and coordination tooling in the umbrella. Add workspace agent guidance in the root `AGENTS.md` when applicable and route contributors and agents to the relevant rules there.
@@ -82,6 +88,9 @@ product-system/
 ├── AGENTS.md
 ├── .gitignore
 ├── workspace.yml
+├── .tmp/                   # ignored by the root
+│   ├── state/
+│   └── reports/
 ├── .agents/
 │   └── skills/
 │       └── workspace-operations/
