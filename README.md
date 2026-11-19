@@ -30,9 +30,16 @@ open-source/
 
 Commit the root configuration and the ignore rule. Register each child in `workspace.yml` and keep its checkout outside the root index. The registry records repository names, checkout paths, remotes, and trunk branches. Each child is an independent Git repository with its own history and remote.
 
-## Workspace temporary files
+## Workspace-local data
 
-Place workspace-owned temporary files under the root `.tmp/` directory and commit a root-anchored `/.tmp/` rule in the workspace's `.gitignore`. Use subdirectories such as `.tmp/state/` for local state and `.tmp/reports/` for generated reports. Preserve state needed to recover interrupted operations when cleaning up disposable files.
+Choose a workspace-root directory based on who is expected to read the data. Commit root-anchored `/.tmp/` and `/data/` rules in the workspace's `.gitignore`.
+
+| Directory | What belongs there |
+| --- | --- |
+| `.tmp/` | Internal temporary data for tools and automation, such as scratch files, caches, and recovery state. |
+| `data/` | Local data intended for people to inspect, such as reports, exports, and generated results, even when short-lived. |
+
+Preserve state needed to recover interrupted operations when cleaning up disposable files.
 
 Keep component-owned files in their respective checkouts. Preserve paths required by tools and scratch directories intentionally allocated outside the workspace.
 
@@ -89,7 +96,10 @@ product-system/
 ├── .gitignore
 ├── workspace.yml
 ├── .tmp/                   # ignored by the root
-│   ├── state/
+│   ├── cache/
+│   └── state/
+├── data/                   # ignored by the root
+│   ├── exports/
 │   └── reports/
 ├── .agents/
 │   └── skills/
@@ -142,7 +152,7 @@ For an existing umbrella, clone its root and registered children together. Repla
 ws clone git@example.com:team/product-system.git
 ```
 
-To adopt the layout in an existing root Git checkout, run `ws init` if the registry is absent. Add the root ignore rule and declare the child repositories in `workspace.yml`. The following entry registers `svc-core` from the example workspace.
+To adopt the layout in an existing root Git checkout, run `ws init` if the registry is absent. Add the root ignore rules for `/repositories/` and [workspace-local data](#workspace-local-data), then declare the child repositories in `workspace.yml`. The following entry registers `svc-core` from the example workspace.
 
 ```yaml
 ---
