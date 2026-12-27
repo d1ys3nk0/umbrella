@@ -93,6 +93,13 @@ class ContractTest(unittest.TestCase):
         self.write('.gitignore', '/repositories/\n/.tmp/\n')
         self.verify('UMB-008', 1)
 
+    def test_archive_topic_names_and_historical_artifacts(self):
+        self.write('archive/incidents/Bad_Name.md', 'incident')
+        self.write('archive/artifacts/Old_Name.md', 'historical artifact')
+        output = self.verify('UMB-009', 1)
+        self.assertIn('archive/incidents/Bad_Name.md', output)
+        self.assertNotIn('archive/artifacts/Old_Name.md', output)
+
     def test_bad_topic_name(self):
         self.write('docs/Bad_Name.md', 'x')
         self.verify('UMB-009', 1)

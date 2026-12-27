@@ -80,8 +80,8 @@ rules:
     scope: all
     check:
       type: filename
-      include: [docs/**/*.md, backlog/**/*.md]
-      exclude: [docs/**/README.md, docs/**/GLOSSARY.md, backlog/**/README.md, backlog/plans/*.md]
+      include: [docs/**/*.md, backlog/**/*.md, archive/**/*.md]
+      exclude: [docs/**/README.md, docs/**/GLOSSARY.md, backlog/**/README.md, backlog/**/GLOSSARY.md, backlog/plans/*.md, archive/**/README.md, archive/**/GLOSSARY.md, archive/plans/**, archive/artifacts/**]
       pattern: '^[a-z0-9]+(-[a-z0-9]+)*\.md$'
   - code: UMB-010
     slug: independent-child-repositories
