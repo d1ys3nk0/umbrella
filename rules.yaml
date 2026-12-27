@@ -1,0 +1,93 @@
+---
+
+version: 1
+name: umbrella
+prefix: UMB
+description: Umbrella workspace conventions.
+rules:
+  - code: UMB-001
+    slug: workspace-entrypoints
+    description: Required workspace entrypoints exist.
+    docs: README.md#choose-a-workspace-type
+    scope: root
+    check:
+      type: paths-exist
+      kind: file
+      paths: [README.md, workspace.yml, .gitignore]
+  - code: UMB-002
+    slug: child-checkout-layout
+    description: Child checkouts reside directly under repositories.
+    docs: README.md#choose-a-workspace-type
+    scope: children
+    check:
+      type: repository-path
+      pattern: '^repositories/[^/]+$'
+  - code: UMB-003
+    slug: workspace-ignore-rules
+    description: Workspace ignore declarations are root anchored.
+    docs: README.md#workspace-local-data
+    scope: root
+    check:
+      type: file-contains-lines
+      path: .gitignore
+      lines: [/repositories/, /.tmp/, /data/]
+  - code: UMB-004
+    slug: untracked-child-checkouts
+    description: Child checkout contents are absent from the root index.
+    docs: README.md#choose-a-workspace-type
+    scope: root
+    check:
+      type: git-untracked
+      paths: [repositories/**]
+  - code: UMB-005
+    slug: plan-filenames
+    description: Standalone plans use timestamped filenames.
+    docs: README.md#documentation-lifecycle
+    scope: all
+    check:
+      type: filename
+      include: [backlog/plans/*.md, archive/plans/*.md]
+      exclude: [backlog/plans/README.md, archive/plans/README.md]
+      pattern: '^[0-9]{12}-[a-z0-9]+(-[a-z0-9]+)*\.md$'
+  - code: UMB-006
+    slug: registered-repositories
+    description: Discovered child checkouts are registered.
+    docs: README.md#choose-a-workspace-type
+    scope: root
+    check:
+      type: python
+      path: checks/registration.py
+  - code: UMB-007
+    slug: tracked-workspace-configuration
+    description: Registry and ignore file are tracked.
+    docs: README.md#choose-a-workspace-type
+    scope: root
+    check:
+      type: git-tracked
+      paths: [workspace.yml, .gitignore]
+  - code: UMB-008
+    slug: ignored-workspace-data
+    description: Workspace-local directories are effectively ignored.
+    docs: README.md#workspace-local-data
+    scope: root
+    check:
+      type: git-ignored
+      paths: [repositories/.umbrella-ignore-probe, .tmp/.umbrella-ignore-probe, data/.umbrella-ignore-probe]
+  - code: UMB-009
+    slug: documentation-topic-filenames
+    description: Ordinary documentation topics use lowercase hyphenated filenames.
+    docs: README.md#documentation-lifecycle
+    scope: all
+    check:
+      type: filename
+      include: [docs/**/*.md, backlog/**/*.md]
+      exclude: [docs/**/README.md, docs/**/GLOSSARY.md, backlog/**/README.md, backlog/plans/*.md]
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*\.md$'
+  - code: UMB-010
+    slug: independent-child-repositories
+    description: Available child checkouts are independent Git repositories.
+    docs: README.md#repository-ownership
+    scope: root
+    check:
+      type: python
+      path: checks/independent.py

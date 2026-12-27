@@ -15,6 +15,8 @@ The [Kerbmark Guidelines](https://github.com/d1ys3nk0/kerbmark) defer to Umbrell
 
 For a system-oriented workspace, see [Kerbmark’s worked product workflow](https://github.com/d1ys3nk0/kerbmark/blob/main/engineering/product-workflow.md) for an example that combines workspace structure, engineering checks, deployment identity, and Ansible operations.
 
+Rules UMB-001, UMB-002, UMB-004, UMB-006, and UMB-007 check the mechanical parts of this layout.
+
 Both types place child checkouts at `repositories/<name>/` and ignore `/repositories/` in the root repository.
 
 ```text
@@ -32,6 +34,8 @@ Commit the root configuration and the ignore rule. Register each child in `works
 
 ## Workspace-local data
 
+Rules UMB-003 and UMB-008 check the ignore declarations and effective behavior.
+
 Choose a workspace-root directory based on who is expected to read the data. Commit root-anchored `/.tmp/` and `/data/` rules in the workspace's `.gitignore`.
 
 | Directory | What belongs there |
@@ -45,6 +49,7 @@ Keep component-owned files in their respective checkouts. Preserve paths require
 
 ## Repository ownership
 
+- UMB-010 checks independent Git repositories among selected available checkouts.
 - Use the root `README.md` to explain the workspace's purpose and help contributors find repositories, setup instructions, and shared documentation. Put system-wide topology, cross-repository decisions, integration procedures, and coordination tooling in the umbrella. Add workspace agent guidance in the root `AGENTS.md` when applicable and route contributors and agents to the relevant rules there.
 - Keep each child's source, setup, configuration, checks, CI, release process, operational interfaces, and component documentation in that repository. A fresh standalone clone must support its normal development and delivery workflow. Keep umbrella-specific agent instructions and skill bundles at the umbrella root. A standalone project can maintain its own agent instructions.
 - Declare inter-repository dependencies explicitly. Use published packages, checked-in snapshots of versioned contracts, or caller-supplied paths as appropriate. Avoid assuming that a parent workspace, sibling checkout, or umbrella configuration exists.
@@ -52,6 +57,8 @@ Keep component-owned files in their respective checkouts. Preserve paths require
 Record the chosen framework revisions and shared adoption exceptions in the umbrella's existing engineering documentation, with links to component-owned mappings and procedures. Keep component-specific choices in their owning repositories so standalone use does not require the umbrella. A standalone repository without an umbrella keeps its applicable adoption record in its own engineering documentation. See [Kerbmark's adoption guidance](https://github.com/d1ys3nk0/kerbmark/blob/main/engineering/adoption.md) for framework compatibility and update review.
 
 ## Documentation lifecycle
+
+Rules UMB-005 and UMB-009 check plan and topic filenames.
 
 Create these directories at the root of the repository that owns the material, as each becomes useful. The umbrella owns shared material and each child owns material specific to that child.
 
@@ -171,3 +178,36 @@ children:
 Set each trunk and remote to match the actual repository. Run `ws check --config-only` to validate the registry, then `ws bootstrap` to populate missing checkouts and `ws check` to audit the result. Review and commit the root setup before creating a Managed Workspace for cross-repository work.
 
 See the [Workspace Steward configuration guide](https://github.com/d1ys3nk0/ws/blob/main/docs/configuration.md) for the registry schema, dependency declarations, and lifecycle hooks.
+
+## Verify executable conventions
+
+Umbrella publishes the version 1 Workspace Steward rule set in `rules.yaml`.
+Install a compatible Workspace Steward build and register a reviewed snapshot
+of this manifest and its `checks/` scripts in the workspace registry:
+
+```yaml
+rules:
+  - name: umbrella
+    path: tools/governance/frameworks/umbrella/rules.yaml
+exceptions:
+  - code: UMB-005
+    path: archive/plans/old-plan.md
+    reason: Preserved historical filename.
+```
+
+Review the snapshot and the source of each script before running
+`ws rules trust umbrella`. Trusted Python executes with your user permissions;
+trust covers the manifest and scripts and must be renewed after either changes.
+Use `ws rules revoke umbrella` to remove trust. Run `ws verify --select UMB`
+to evaluate the rules and `ws rules UMB-005` to inspect one. Exceptions match
+exact workspace-relative paths and require reasons. Keep exceptions in the
+adopting workspace rather than editing the snapshot.
+
+The rules cover entrypoints (UMB-001), checkout layout (UMB-002), ignore
+rules (UMB-003), root index isolation (UMB-004), plan names (UMB-005),
+registration (UMB-006), tracked configuration (UMB-007), effective ignores
+(UMB-008), documentation topic names (UMB-009), and independent Git checkouts
+(UMB-010). Directories suggested in this guide are optional. Plan timestamp
+syntax can be checked; creation time and UTC provenance require review.
+Documentation quality, ownership, and lifecycle classification also require
+human judgment. Existing historical names may use narrow adoption exceptions.
