@@ -211,3 +211,11 @@ registration (UMB-006), tracked configuration (UMB-007), effective ignores
 syntax can be checked; creation time and UTC provenance require review.
 Documentation quality, ownership, and lifecycle classification also require
 human judgment. Existing historical names may use narrow adoption exceptions.
+
+To run the fixture suite, provide paths to a compatible `ws` binary and its
+rule schema. The schema check uses test-only Python dependencies:
+
+```sh
+WS_BIN=/path/to/ws WS_RULES_SCHEMA=/path/to/ws/schema/rules.schema.json \\
+  uv run --with jsonschema --with pyyaml python -m unittest discover -s tests
+```

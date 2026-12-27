@@ -121,5 +121,29 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('service', result.stdout)
 
+class ManifestValidationTest(unittest.TestCase):
+    def test_schema_and_documentation_references(self):
+        import re
+        try:
+            import jsonschema
+            import yaml
+        except ImportError:
+            self.skipTest('install jsonschema and PyYAML to validate the manifest')
+        schema_path = os.environ.get('WS_RULES_SCHEMA')
+        if not schema_path:
+            self.skipTest('set WS_RULES_SCHEMA to Workspace Steward schema/rules.schema.json')
+        schema = json.loads(Path(schema_path).read_text())
+        manifest = yaml.safe_load((SOURCE / 'rules.yaml').read_text())
+        jsonschema.Draft202012Validator.check_schema(schema)
+        jsonschema.validate(manifest, schema)
+        for rule in manifest['rules']:
+            with self.subTest(rule=rule['code']):
+                document, anchor = rule['docs'].split('#', 1)
+                content = (SOURCE / document).read_text()
+                headings = re.findall(r'^#{1,6}\s+(.+?)\s*$', content, re.MULTILINE)
+                anchors = {re.sub(r'[^a-z0-9 -]', '', heading.lower()).replace(' ', '-') for heading in headings}
+                self.assertIn(anchor, anchors)
+                self.assertIn(rule['code'], content)
+
 if __name__ == '__main__':
     unittest.main()
