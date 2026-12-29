@@ -56,6 +56,10 @@ Keep component-owned files in their respective checkouts. Preserve paths require
 
 Record the chosen framework revisions and shared adoption exceptions in the umbrella's existing engineering documentation, with links to component-owned mappings and procedures. Keep component-specific choices in their owning repositories so standalone use does not require the umbrella. A standalone repository without an umbrella keeps its applicable adoption record in its own engineering documentation. See [Kerbmark's adoption guidance](https://github.com/d1ys3nk0/kerbmark/blob/main/engineering/adoption.md) for framework compatibility and update review.
 
+## Shared URL paths
+
+Record cross-repository URL entry points and their owning components in the workspace engineering guide. Use hyphens in place of underscores in every named URL path segment the workspace and its components define. If a route derives from a component identifier such as `example_module`, document its URL slug as `example-module` and retain the original identifier in the component catalog. Preserve externally defined URLs and opaque path or query values as supplied.
+
 ## Documentation lifecycle
 
 Rules UMB-005 and UMB-009 check plan and topic filenames.
